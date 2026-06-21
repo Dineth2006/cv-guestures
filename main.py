@@ -18,13 +18,14 @@ class GestureControlApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Gesture Control System")
-        self.root.geometry("350x300")
+        self.root.geometry("350x350")
         self.root.resizable(False, False)
         
         # State variables
         self.is_running = False
         self.show_preview = tk.BooleanVar(value=False)
         self.camera_index = tk.IntVar(value=0)
+        self.smoothness_var = tk.DoubleVar(value=0.2) # Lower = smoother (more lag)
         self.tracking_thread = None
         
         # UI Elements
@@ -42,6 +43,13 @@ class GestureControlApp:
         self.cam_combo.current(0)
         self.cam_combo.pack(side=tk.LEFT, padx=5)
         self.cam_combo.bind("<<ComboboxSelected>>", self.on_camera_change)
+        
+        # Smoothing Slider
+        slider_frame = ttk.Frame(self.root)
+        slider_frame.pack(pady=5)
+        ttk.Label(slider_frame, text="Cursor Smoothing:").pack(side=tk.LEFT)
+        self.smooth_slider = ttk.Scale(slider_frame, from_=0.01, to=1.0, variable=self.smoothness_var, orient=tk.HORIZONTAL, length=150)
+        self.smooth_slider.pack(side=tk.LEFT, padx=5)
         
         self.preview_chk = ttk.Checkbutton(self.root, text="Show Camera Preview (Debug)", variable=self.show_preview)
         self.preview_chk.pack(pady=5)
@@ -131,7 +139,6 @@ class GestureControlApp:
             is_clicking_left = False
             is_clicking_right = False
             curr_mouse_x, curr_mouse_y = pyautogui.position()
-            smooth_factor = 0.5
             last_timestamp_ms = -1
 
             while self.is_running:
@@ -174,7 +181,7 @@ class GestureControlApp:
                             "is_clicking_right": is_clicking_right,
                             "curr_mouse_x": curr_mouse_x,
                             "curr_mouse_y": curr_mouse_y,
-                            "smooth_factor": smooth_factor,
+                            "smooth_factor": self.smoothness_var.get(),
                             "screen_width": screen_width,
                             "screen_height": screen_height
                         }
