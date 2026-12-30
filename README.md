@@ -1,43 +1,61 @@
 # Gesture Control System
 
-A standalone desktop application that uses your webcam to track hand gestures and maps them to system-wide computer actions (like moving the cursor, clicking, and scrolling). 
+A desktop app that tracks your hand through a webcam and lets you move the cursor, click and scroll with gestures.
 
-Powered by **Python**, **OpenCV**, and the **MediaPipe Tasks API** for high-performance ML hand tracking. 
+Built with **Python**, **OpenCV**, the **MediaPipe Tasks API** and **PyAutoGUI**.
 
-## Features
-* **Standalone GUI:** A clean Tkinter interface to start/stop the gesture tracking without an intrusive terminal or camera window.
-* **Camera Selection:** Switch between multiple camera inputs (useful if you use virtual cameras or phone cameras like GlideX/Camo).
-* **Debug Preview:** Easily toggle a visual preview to see what the camera sees and ensure gestures are being recognized.
-* **Background Execution:** Runs seamlessly in the background and controls your system using PyAutoGUI.
+## Gestures
 
-### Default Gestures
-1. **Cursor Movement:** Point with your index finger.
-2. **Left Click:** Pinch your thumb and index finger together.
-3. **Right Click:** Pinch your thumb and middle finger together.
-4. **Scroll Up/Down:** Keep your hand open and move your wrist vertically.
+| Action | Gesture |
+| --- | --- |
+| Move cursor | Point with your index finger |
+| Left click | Pinch your thumb and index finger together |
+| Drag | Keep that pinch closed and move your hand; open it to drop |
+| Right click | Pinch your thumb and middle finger together |
+| Scroll | Open your hand, all fingers straight, and move it up or down |
 
----
+Make a fist to rest without moving anything. The cursor holds still while you pinch, so clicks land where you were pointing.
 
 ## Installation
 
-### Prerequisites
-* Python 3.9 to 3.14 installed on your system.
+You need Python 3.9 or newer. In the project folder, run:
 
-### Setup Instructions
-1. Clone or download this repository.
-2. Open your terminal in the project directory (`C:\dev\cv-guestures`).
-3. Install the required dependencies using pip:
-   ```bash
-   pip install opencv-python mediapipe pyautogui numpy
-   ```
-4. **Important:** The system requires the `hand_landmarker.task` model file to run. Ensure this file is present in the same directory as `main.py`. If it's missing, you can download it directly from Google:
-   [Download hand_landmarker.task](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)
+```bash
+pip install -r requirements.txt
+```
 
-### Running the App
-Execute the main script from your terminal:
+The `hand_landmarker.task` model must be next to `main.py`. It is included in this repository; if it goes missing, [download it from Google](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task).
+
+## Usage
+
 ```bash
 python main.py
 ```
 
-## Adding Custom Gestures
-To add new gestures or tune the sensitivity, open `main.py` and modify the `process_gestures` function. The code is heavily commented to help you map specific finger landmark logic to PyAutoGUI keyboard/mouse commands!
+Pick a camera and press **Start**. The app keeps working while its window is in the background.
+
+On Windows, **Ctrl+Alt+G** pauses and resumes from any app. While paused, the camera stays on but your hand does nothing.
+
+- **Cursor** sets the balance between a fast cursor and a smooth one.
+- **Show camera preview** shows what the camera sees. The rectangle marks the area that maps to your whole screen.
+
+Your camera, cursor and preview choices are remembered in `%APPDATA%\GestureControl\settings.json` (`~/.config/GestureControl/settings.json` on other systems). Delete the file to start fresh.
+
+## Development
+
+| File | Purpose |
+| --- | --- |
+| `gesture_control/gestures.py` | Recognises gestures and decides what the mouse does |
+| `gesture_control/tracker.py` | Reads the camera on a background thread |
+| `gesture_control/mouse.py` | Sends mouse actions to the system |
+| `gesture_control/hotkey.py` | Listens for the pause shortcut |
+| `gesture_control/settings.py` | Loads and saves your choices |
+| `gesture_control/app.py` | The window |
+
+To add a gesture, extend `GestureEngine.update` in `gestures.py`. The sensitivity settings are constants at the top of that file.
+
+Run the tests, which need no camera:
+
+```bash
+python -m unittest
+```
